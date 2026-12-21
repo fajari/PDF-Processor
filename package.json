@@ -1,0 +1,32 @@
+{
+  "name": "pdf-insight",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "api": "node --env-file-if-exists=.env --import tsx server/main.ts",
+    "build": "tsc && vite build",
+    "test": "node --import tsx --test server/*.test.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
+    "@fastify/cors": "^11.4.3",
+    "@fastify/rate-limit": "^11.3.0",
+    "fastify": "^5.12.10",
+    "lucide-react": "^1.94.0",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsx": "^4.23.16",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "playwright": "1.57",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  }
+}

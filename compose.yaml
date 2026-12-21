@@ -1,0 +1,20 @@
+services:
+  api:
+    build: .
+    restart: unless-stopped
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?Set the API key}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
+      AI_MODEL: ${AI_MODEL:-claude-haiku-4-5}
+    expose: ["3000"]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3

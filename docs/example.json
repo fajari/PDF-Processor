@@ -1,0 +1,16 @@
+{
+  "title": "Umowa ramowa nr EX-01",
+  "language": "pl",
+  "document_type": "contract",
+  "summary": "Umowa dotyczy wdrożenia i utrzymania systemu CRM. Koszt wdrożenia wynosi 150 000 PLN netto. Aneks zwiększa liczbę użytkowników do 110 i zmienia wysokość abonamentu od 1 kwietnia 2027 roku.",
+  "key_points": ["Aneks zwiększa liczbę użytkowników ze 100 do 110."],
+  "facts": [
+    { "label": "Implementation cost", "value": "150 000 PLN netto", "page": 4 },
+    { "label": "Users after amendment", "value": "110", "page": 8 },
+    {
+      "label": "Monthly fee from 2027-04-01",
+      "value": "10 000 PLN netto",
+      "page": 8
+    }
+  ]
+}
