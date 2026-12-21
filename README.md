@@ -9,7 +9,7 @@ Use Node 22.13+ and npm. Run `npm ci`, copy .env.example to .env and fill ANTHRO
 ## Deployment
 
 1. In Dokploy create a Compose service from the repository using compose.yaml. Set ANTHROPIC_API_KEY as a secret and FRONTEND_ORIGIN to https://fajari.github.io without a path or trailing slash. Route an HTTPS domain to service api on port 3000. Verify GET /health. This checks the process only.
-2. Set the GitHub Actions repository variable VITE_API_URL to the HTTPS API origin without a trailing slash. Enable GitHub Pages with GitHub Actions as the source. Push main or run Pages manually. Open https://fajari.github.io/PDF-Processor/.
+2. The default API is https://pdf-processor.pasarklewer.com. To override it, set the GitHub Actions repository variable VITE_API_URL to the HTTPS API origin without a trailing slash. Enable GitHub Pages with GitHub Actions as the source. Push main or run Pages manually. Open https://fajari.github.io/PDF-Processor/.
 3. Set provider spending limits before enabling public traffic. The API allows eight requests per minute per observed IP. A reverse proxy may share this quota across visitors. CORS is not authentication.
 
 ## Checks

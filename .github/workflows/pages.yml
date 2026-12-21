@@ -9,7 +9,6 @@ permissions:
   id-token: write
 jobs:
   publish:
-    if: vars.VITE_API_URL != ''
     runs-on: ubuntu-latest
     environment: github-pages
     steps:
@@ -22,7 +21,7 @@ jobs:
       - run: npm test
       - run: test -n "$VITE_API_URL" && npm run build
         env:
-          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://pdf-processor.pasarklewer.com' }}
           PAGES_BASE: /${{ github.event.repository.name }}/
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -33,3 +33,19 @@ test("published schema and example match the application", () => {
   assert.deepEqual(read("report.schema.json"), z.toJSONSchema(report));
   report.parse(read("example.json"));
 });
+
+test("accepts Pages preflight and rejects unrelated origins", async () => {
+  const app = await build();
+  for (const origin of ["https://fajari.github.io", "https://unrelated.example"]) {
+    const res = await app.inject({
+      method: "OPTIONS",
+      url: "/api/analyze",
+      headers: { origin, "access-control-request-method": "POST" },
+    });
+    assert.equal(
+      res.headers["access-control-allow-origin"],
+      origin === "https://fajari.github.io" ? origin : undefined,
+    );
+  }
+  await app.close();
+});

@@ -45,6 +45,13 @@ export async function analyze({ pages }: z.infer<typeof input>) {
         source: { type: "base64", media_type: "image/jpeg", data: image },
       });
   });
+  const scans = pages.flatMap((page, i) => (page.image ? [i + 1] : []));
+  if (scans.length) {
+    content.push({
+      type: "text",
+      text: `End of document. Read the images at pages ${scans.join(", ")} before composing the report. Check each scan for signed amendments (Polish: aneks), changed amounts, effective dates and quantities. Prioritize the revised terms in the summary, key points and facts. Cite the scanned page for each change. In the summary describe price changes qualitatively. Keep exact prices and date ranges in facts, one fact per period, distinguishing inclusive end dates from start dates. If a scan is unreadable, flag this in the summary.`,
+    });
+  }
   const response = await client.messages.parse({
     model: process.env.AI_MODEL || "claude-haiku-4-5",
     max_tokens: 2200,
@@ -58,7 +65,10 @@ export async function analyze({ pages }: z.infer<typeof input>) {
 export async function build(run: typeof analyze = analyze) {
   const app = Fastify({ bodyLimit: 12_000_000 });
   await app.register(cors, {
-    origin: process.env.FRONTEND_ORIGIN || "http://localhost:5173",
+    origin: [
+      "https://fajari.github.io",
+      process.env.FRONTEND_ORIGIN || "http://localhost:5173",
+    ],
   });
   await app.register(rateLimit, {
     max: 8,
