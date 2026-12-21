@@ -1,3 +1,4 @@
+import { readScans, checkAmounts } from "./ocr";
 import Fastify from "fastify";
 import cors from "@fastify/cors";
 import rateLimit from "@fastify/rate-limit";
@@ -34,7 +35,8 @@ const input = z
 export async function analyze({ pages }: z.infer<typeof input>) {
   const client = new Anthropic({ maxRetries: 0, timeout: 28000 });
   const content: Anthropic.ContentBlockParam[] = [];
-  pages.forEach(({ text, image }, index) => {
+  const enriched = await readScans(pages);
+  enriched.forEach(({ text, image }, index) => {
     content.push({
       type: "text",
       text: JSON.stringify({ page: index + 1, text }),
@@ -49,7 +51,7 @@ export async function analyze({ pages }: z.infer<typeof input>) {
   if (scans.length) {
     content.push({
       type: "text",
-      text: `End of document. Read the images at pages ${scans.join(", ")} before composing the report. Check each scan for signed amendments (Polish: aneks), changed amounts, effective dates and quantities. Prioritize the revised terms in the summary, key points and facts. Cite the scanned page for each change. In the summary describe price changes qualitatively. Keep exact prices and date ranges in facts, one fact per period, distinguishing inclusive end dates from start dates. If a scan is unreadable, flag this in the summary.`,
+      text: `End of document. Use the OCR text together with each image. Thousands groups can wrap across lines. Copy full amounts from the OCR including leading digits and currency, never just the last group. Read the images at pages ${scans.join(", ")} before composing the report. Check each scan for signed amendments (Polish: aneks), changed amounts, effective dates and quantities. Prioritize the revised terms in the summary, key points and facts. Cite the scanned page for each change. In the summary describe price changes qualitatively. Keep exact prices and date ranges in facts, one fact per period, distinguishing inclusive end dates from start dates. If a scan is unreadable, flag this in the summary.`,
     });
   }
   const response = await client.messages.parse({
@@ -59,7 +61,9 @@ export async function analyze({ pages }: z.infer<typeof input>) {
     messages: [{ role: "user", content }],
     output_config: { format: zodOutputFormat(report) },
   });
-  return response.parsed_output;
+  const result = response.parsed_output;
+  if (result) checkAmounts(result, enriched);
+  return result;
 }
 
 export async function build(run: typeof analyze = analyze) {

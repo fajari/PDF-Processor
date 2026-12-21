@@ -36,7 +36,10 @@ test("published schema and example match the application", () => {
 
 test("accepts Pages preflight and rejects unrelated origins", async () => {
   const app = await build();
-  for (const origin of ["https://fajari.github.io", "https://unrelated.example"]) {
+  for (const origin of [
+    "https://fajari.github.io",
+    "https://unrelated.example",
+  ]) {
     const res = await app.inject({
       method: "OPTIONS",
       url: "/api/analyze",
@@ -48,4 +51,23 @@ test("accepts Pages preflight and rejects unrelated origins", async () => {
     );
   }
   await app.close();
+});
+
+import { joinAmounts, checkAmounts } from "./ocr";
+test("preserves split thousands and rejects truncated scan values", () => {
+  const text = joinAmounts(
+    "Fee 12\n300,00 PLN until March, then 13\r\n100,00 PLN",
+  );
+  assert.equal(text, "Fee 12 300,00 PLN until March, then 13 100,00 PLN");
+  const example = report.parse(
+    JSON.parse(readFileSync("docs/example.json", "utf8")),
+  );
+  example.facts = [{ page: 1, label: "Fee", value: "100,00 PLN" }];
+  assert.throws(() => checkAmounts(example, [{ text, image: "scan" }]));
+  example.facts[0].value = "13 100,00 PLN";
+  checkAmounts(example, [{ text, image: "scan" }]);
+  assert.equal(
+    report.safeParse({ ...example, language: "Polish" }).success,
+    false,
+  );
 });

@@ -33,12 +33,12 @@ export async function extract(file: File, status: (s: string) => void) {
         const canvas = document.createElement("canvas");
         const box = page.getViewport({ scale: 1 });
         const viewport = page.getViewport({
-          scale: 1500 / Math.max(box.width, box.height),
+          scale: 1900 / Math.max(box.width, box.height),
         });
         canvas.width = viewport.width;
         canvas.height = viewport.height;
         await page.render({ canvas, viewport }).promise;
-        entry.image = canvas.toDataURL("image/jpeg", 0.84).split(",")[1];
+        entry.image = canvas.toDataURL("image/jpeg", 0.9).split(",")[1];
         canvas.width = 0;
       }
       pages.push(entry);

@@ -20,12 +20,16 @@ For live acceptance, use an authorized document. Check a 3–5 sentence Polish s
 
 ## Current limits
 
-The shared Zod schema in src/schema.ts is provisional pending section 04. Schema validation cannot guarantee factual accuracy. One model request per analysis, no chunking yet. Maximum 10 MB, 150 pages, 180,000 extracted characters, eight textless pages and 12 MB API body. Scans with existing headers or partial text layers can be missed.
+PDF Insight v1 is the project schema. Compatibility with GreyWolf section 04 awaits the official specification. Schema validation cannot guarantee factual accuracy. One model request per analysis, no chunking yet. Maximum 10 MB, 150 pages, 180,000 extracted characters, eight textless pages and 12 MB API body. Scans with existing headers or partial text layers can be missed.
 
-## Provisional output contract
+## PDF Insight v1 output contract
 
 See the [JSON Schema](docs/report.schema.json) and [illustrative output](docs/example.json). Facts use English labels, source values with units and one-based PDF page numbers. This keeps the format usable across document types while section 04 is pending.
 
 ## Claude configuration
 
 Create a key in the [Anthropic Console](https://console.anthropic.com/settings/keys) with API billing enabled. Keep the key in the backend environment only. Restart the API after changing .env. For Dokploy, enter the variables from .env.example in the Compose environment, using the production frontend origin above. Redeploy after changes. Only the public API origin belongs in GitHub Actions variables.
+
+## Scan processing
+
+The API runs Tesseract with bundled Polish or English language data on textless pages. It defaults to Polish for all-scan PDFs. It joins line-wrapped thousands groups before sending OCR text and the JPEG to Claude. A check rejects likely truncated amounts in cited scan facts for PLN, EUR, USD and GBP. OCR is fallible. Verify sensitive values against the cited page.

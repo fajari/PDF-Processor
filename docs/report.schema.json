@@ -6,19 +6,25 @@
       "type": "string"
     },
     "language": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^[a-z]{2,3}$",
+      "description": "ISO language code, und if unknown"
     },
     "document_type": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1,
+      "description": "English category or unknown"
     },
     "summary": {
       "type": "string",
+      "minLength": 1,
       "description": "One paragraph of 3 to 5 complete sentences in the document language"
     },
     "key_points": {
       "type": "array",
       "items": {
-        "type": "string"
+        "type": "string",
+        "minLength": 1
       }
     },
     "facts": {
@@ -27,14 +33,17 @@
         "type": "object",
         "properties": {
           "label": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           "value": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "description": "Complete source value including units, currency and applicable dates"
           },
           "page": {
             "type": "integer",
-            "minimum": -9007199254740991,
+            "exclusiveMinimum": 0,
             "maximum": 9007199254740991
           }
         },
@@ -55,5 +64,6 @@
     "key_points",
     "facts"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "title": "PDF Insight v1"
 }
