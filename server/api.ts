@@ -79,7 +79,7 @@ export async function build(run: typeof analyze = analyze) {
     timeWindow: "1 minute",
     global: false,
   });
-  app.get("/health", async () => ({ ok: true }));
+  app.get("/health", async () => ({ ok: true, schema: "v1", ocr: "tesseract" }));
   app.post(
     "/api/analyze",
     { config: { rateLimit: { max: 8, timeWindow: "1 minute" } } },
